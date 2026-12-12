@@ -91,6 +91,19 @@ menu-guard: combo route /plugins claimed; status at /menu-guard/status
 
 原始 combo 的响应头是 `public, max-age=31536000, immutable`，浏览器手里很可能已经缓存了**未打补丁**的那份，普通刷新不会重新请求。装好后按一次 **Ctrl+Shift+R**（或 DevTools → Disable cache 后刷新）；本插件返回的响应一律带 `no-store`，之后就不再需要。
 
+## 在 DSH NEXT 里让改动生效：点「热重载」
+
+桌面端菜单里的 **热重载 / Hot Reload**（`app.asar/lib/main.js` 的 `action("热重载", "reload")`）是两阶段的，正好够用：
+
+1. `runtime.hotReload()` —— 宿主侧 reconcile（日志 `[host] hot-reload.start` → `hot-reload.complete {applied,warnings,pendingCount}`）；
+2. `reloadMain()` —— 紧接着整页重载渲染进程（日志 `[renderer] renderer.navigation {"cause":"reload"}` → `renderer.ready`）。
+
+实测（2026-12-12，`2.0.25-next`）：`applied:true`、`durationMs:455`、`pendingCount:0`，唯一 warning 是页面重载瞬间的 `read ECONNRESET`（SSE 断开），属正常噪音。因为本插件的响应带 `no-store`，这一步会**重新拉取**打过补丁的 combo——可用 `/menu-guard/status` 的 `target` 计数是否 +1 来确认。
+
+> 注意：这一步的页面重载是**普通 reload**，不会绕过 HTTP 缓存。所以只有「首次安装」需要硬刷新；之后每次点「热重载」都能拿到最新版本。
+
+如果某次「热重载」后 `#185` 又出现，先看 `/menu-guard/status`：`target` 没涨说明页面没重新拉 combo；`target` 涨了但 `patched` 没涨说明片段形状变了（`reason` 会是 `pattern-moved` 或 `already-guarded`）。
+
 ## 验证
 
 ```bash

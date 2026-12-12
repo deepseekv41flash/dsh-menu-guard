@@ -90,6 +90,19 @@ menu-guard: combo route /plugins claimed; status at /menu-guard/status
 
 The original combo is served with `public, max-age=31536000, immutable`, so the browser very likely already cached the **unpatched** copy and a normal reload will not refetch it. Press **Ctrl+Shift+R** once (or enable "Disable cache" in DevTools and reload). Everything this plugin serves carries `no-store`, so it never happens again.
 
+## Making it take effect in DSH NEXT: use "Hot Reload"
+
+The desktop menu's **Hot Reload** item (`action("热重载", "reload")` in `app.asar/lib/main.js`) runs two phases, which is exactly what this plugin needs:
+
+1. `runtime.hotReload()` — host-side reconcile (`[host] hot-reload.start` → `hot-reload.complete {applied,warnings,pendingCount}`);
+2. `reloadMain()` — immediately after, a full renderer document reload (`[renderer] renderer.navigation {"cause":"reload"}` → `renderer.ready`).
+
+Measured on 2026-12-12 with `2.0.25-next`: `applied:true`, `durationMs:455`, `pendingCount:0`; the only warning was a `read ECONNRESET` caused by the page reload dropping its SSE stream — normal noise. Because this plugin answers with `no-store`, that reload **refetches** the patched combo; confirm with `target` incrementing in `/menu-guard/status`.
+
+> Note: that page reload is a **normal** reload and does not bypass the HTTP cache. Only the very first install needs a hard refresh; every "Hot Reload" afterwards picks up the current bytes.
+
+If `#185` comes back after a Hot Reload, check `/menu-guard/status`: `target` not increasing means the page did not refetch the combo; `target` increasing while `patched` does not means the minified shape moved (`reason` becomes `pattern-moved` or `already-guarded`).
+
 ## Verify
 
 ```bash
