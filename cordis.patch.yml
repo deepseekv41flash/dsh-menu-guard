@@ -1,0 +1,22 @@
+# dsh-menu-guard bundle layer — applied automatically when a profile lists this
+# package in dsh.profile.bundles (declared by dsh.bundle.patch in package.json),
+# or inserted by hand into a profile's own cordis.patch.yml.
+#
+# This is a RUNTIME WORKAROUND for an upstream defect (deepseek-harness
+# discussion #14605): the anchor effect in ui-primitives' portal Menu has no
+# dependency array and calls setExternalAnchor unconditionally, which drives
+# React 19's nested-update counter past 50 during streaming turns and throws
+# error #185 inside the session-controller subscriber. The plugin keeps the
+# installed app.asar untouched: it answers the client-bundle combo route
+# (/plugins) with the same bytes plus the two guarded setters.
+#
+# Delete this plugin once the upstream fix ships in the version you run — it
+# turns itself into a pass-through in that case, so leaving it installed is safe.
+- insert:
+    - id: menu-guard
+      name: dsh-menu-guard
+      # config:
+      #   enabled: true       # total switch; false = register nothing
+      #   statusRoute: true   # serve GET /menu-guard/status as a JSON counter
+      #   log: true           # one info line when the first patch is served,
+      #                       # one warn line when the known snippet is missing

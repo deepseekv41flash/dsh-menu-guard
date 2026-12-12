@@ -1,0 +1,54 @@
+{
+  "name": "dsh-menu-guard",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness plugin: stops the React 19 #185 render loop in @deepseek-ai/dsh-client-ui-primitives' portal Menu by serving a guarded copy of the client combo bundle from the Host. Runtime workaround for deepseek-harness discussion #14605.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "react-19",
+    "render-loop",
+    "ui-primitives",
+    "menu",
+    "client-bundle",
+    "workaround"
+  ],
+  "license": "MIT",
+  "author": "deepseekv41flash<monkey321478965@outlook.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepseekv41flash/dsh-menu-guard.git"
+  },
+  "homepage": "https://github.com/deepseekv41flash/dsh-menu-guard#readme",
+  "bugs": {
+    "url": "https://github.com/deepseekv41flash/dsh-menu-guard/issues"
+  },
+  "private": true,
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "test",
+    "cordis.patch.yml",
+    "README.md",
+    "README-en.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "check": "node --input-type=module -e \"await import('./lib/index.js')\""
+  }
+}
